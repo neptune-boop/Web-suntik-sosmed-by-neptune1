@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Login System</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.container {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    width: 320px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #5a67d8;
+}
+
+.link {
+    color: blue;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.error {
+    color: red;
+    font-size: 13px;
+}
+
+</style>
+
+</head>
+<body>
+  
+
+
+
+
+<div class="container" id="app"></div>
+
+<script>
+let users = JSON.parse(localStorage.getItem("users")) || [];
+let currentUser = localStorage.getItem("login");
+
+
+// Jika sudah login
+if (currentUser) {
+    showDashboard(currentUser);
+} else {
+    showLogin();
+}
+
+// LOGIN PAGE
+function showLogin() {
+    document.getElementById("app").innerHTML = `
+        <h5>welcome web by neptune</h5>
+        <h2>Login</h2>
+        <input type="text" id="user" placeholder="Username">
+        <input type="password" id="pass" placeholder="Password">
+      <button onclick="login()">Masuk</button> 
+        <p class="error" id="error"></p>
+        <p class="link" onclick="showRegister()">Belum punya akun? Daftar</p>
+    `;
+}
+
+// REGISTER PAGE
+function showRegister() {
+    document.getElementById("app").innerHTML = `
+        <h2>Register</h2>
+        <input type="text" id="newUser" placeholder="Username">
+        <input type="password" id="newPass" placeholder="Password">
+        <button onclick="register()">Daftar</button>
+        <p class="error" id="error"></p>
+        <p class="link" onclick="showLogin()">Sudah punya akun? Login</p>
+    `;
+}
+
+// DASHBOARD
+function showDashboard(user) {
+    document.getElementById("app").innerHTML = `
+        <h2>Halo, ${user} 👋</h2>
+        <p>Login berhasil!</p>
+        <button onclick="logout()">  <a href="index.html">_______Masuk_______</a></button>`;
+}
+
+// LOGIN FUNCTION
+function login() {
+    let user = document.getElementById("user").value;
+    let pass = document.getElementById("pass").value;
+    let error = document.getElementById("error");
+
+    let found = users.find(u => u.username === user && u.password === pass);
+
+    if (found) {
+        localStorage.setItem("login", user);
+        showDashboard(user);
+    } else {
+        error.textContent = "Username atau password salah!";
+    }
+}
+
+// REGISTER FUNCTION
+function register() {
+    let user = document.getElementById("newUser").value;
+    let pass = document.getElementById("newPass").value;
+    let error = document.getElementById("error");
+
+    if (user === "" || pass === "") {
+        error.textContent = "Isi semua data!";
+        return;
+    }
+
+    let exists = users.find(u => u.username === user);
+
+    if (exists) {
+        error.textContent = "Username sudah ada!";
+    } else {
+        users.push({username: user, password: pass});
+        localStorage.setItem("users", JSON.stringify(users));
+        alert("Registrasi berhasil!");
+        showLogin();
+    }
+}
+
+// LOGOUT
+function logout() {
+    localStorage.removeItem("login");
+    showLogin();
+}
+</script>
+
+</body>
+</html>
